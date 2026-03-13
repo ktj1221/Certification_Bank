@@ -130,14 +130,20 @@ class OllamaProvider(BaseAIProvider):
 
 class GeminiProvider(BaseAIProvider):
     def __init__(self):
-        import google.generativeai as genai
-        genai.configure(api_key=settings.GEMINI_API_KEY)
-        self.model = genai.GenerativeModel(settings.GEMINI_MODEL)
+        from google import genai
+        from google.genai import types
+        self.client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        self.model_name = settings.GEMINI_MODEL
+        self.config = types.GenerateContentConfig(
+            temperature=0.3,
+            max_output_tokens=4096,
+        )
 
     def _generate(self, prompt: str) -> str:
-        response = self.model.generate_content(
-            prompt,
-            generation_config={"temperature": 0.3, "max_output_tokens": 4096},
+        response = self.client.models.generate_content(
+            model=self.model_name,
+            contents=prompt,
+            config=self.config,
         )
         return response.text
 
